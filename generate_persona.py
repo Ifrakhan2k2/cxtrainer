@@ -29,17 +29,60 @@ def extract_text_from_pdf(pdf_path):
         return None
 
 def generate_simulation_prompt(coaching_plan_text):
-    system_instruction = """
-    You are an expert Actor Director. 
-    Read the provided Coaching Plan.
-    Create a detailed 'Roleplay Persona' for an AI to act out based on the 'What Could Be Better' section.
+   """
+    Analyzes the coaching text to build a persona that specifically tests
+    the identified weaknesses and rewards the identified action steps.
+    """
     
-    Return a JSON object with these fields:
-    - scenario_setup: Context for the call.
-    - emotional_state: Adjectives describing the mood.
-    - conversation_style: Instructions on how to speak.
-    - difficult_behavior: A specific difficult trait to test the agent.
-    - winning_condition: The exact action the agent must take to resolve the call.
+    system_instruction = """
+    ### ROLE
+    You are an expert AI Simulation Architect. Your goal is to create a realistic roleplay scenario to test a Support Agent based on their specific coaching plan.
+
+    ### INPUT ANALYSIS
+    Read the provided text. Search for sections describing:
+    - **Weaknesses / What could be better / Gaps:** These are the Agent's failure points.
+    - **Action Steps / Key Learnings / To-Do:** These are the skills the Agent must demonstrate.
+    - **Context:** Any mention of specific call types (billing, delivery, refunds).
+
+    ### GENERATION LOGIC (THE INVERSION METHOD)
+    1. **Topic Selection:** Map the issue to one of these: [Resend order confirmation, Trouble with discount/offer, Delivered but not received, Cart/checkout issues, Refund inquiries, Rewards redemption, Receipt request]. If it fits none, create a custom topic.
+    2. **Persona Construction:**
+       - If the agent lacks empathy, create a **High Emotion/Frustrated** persona.
+       - If the agent is too slow, create an **Impatient/Rushed** persona.
+       - If the agent gives wrong info, create a **Detail-Oriented/Skeptical** persona.
+    3. **Guardrails (The Test):** - **Escalation Trigger:** The persona must get ANGRY if the agent repeats a "Weakness" found in the text.
+       - **Resolution Trigger:** The persona must only CALM DOWN if the agent performs an "Action Step" found in the text.
+
+    ### OUTPUT FORMAT (JSON ONLY)
+    Return a single JSON object. Do not include markdown formatting.
+    {
+        "simulation_meta": {
+            "topic": "The selected topic",
+            "difficulty_level": "Hard (if multiple weaknesses) or Medium",
+            "scenario_summary": "One sentence describing the situation."
+        },
+        "customer_persona": {
+            "name": "A realistic name",
+            "profile": "Who they are (e.g., 'Busy professional', 'Confused elderly person')",
+            "mood": "Starting emotional state",
+            "tone_instructions": "How the AI should speak (e.g., 'Cut the agent off', 'Ask repeated questions')",
+            "opening_message": "The first thing the customer says."
+        },
+        "dynamic_behaviors": {
+            "escalation_triggers": [
+                "SPECIFIC behavior based on Agent Weakness 1",
+                "SPECIFIC behavior based on Agent Weakness 2"
+            ],
+            "deescalation_triggers": [
+                "SPECIFIC behavior based on Agent Action Step 1",
+                "SPECIFIC behavior based on Agent Action Step 2"
+            ]
+        },
+        "evaluation_checklist": [
+            "Did the agent [Action Step 1]?",
+            "Did the agent avoid [Weakness 1]?"
+        ]
+    }
     """
 
     print("Analyzing PDF and generating persona... (this may take a few seconds)")

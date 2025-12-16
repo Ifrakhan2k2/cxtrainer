@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 import backend  # Imports logic from backend.py
 
 st.set_page_config(page_title="CXTrainer", layout="wide")
@@ -33,6 +34,7 @@ with st.sidebar:
     if st.button("🏁 End & Evaluate", use_container_width=True):
         if "messages" in st.session_state and len(st.session_state["messages"]) > 2:
             with st.spinner("Grading performance..."):
+                # Call backend to evaluate against specific winning conditions
                 result = backend.evaluate_performance(
                     st.session_state["messages"], 
                     st.session_state["persona"]["winning_condition"]
@@ -96,13 +98,46 @@ if uploaded_file:
     if "evaluation" in st.session_state:
         res = st.session_state["evaluation"]
         st.divider()
-        if res["passed"]:
-            st.success("✅ PASSED")
-        else:
-            st.error("❌ FAILED")
-        st.info(f"**Feedback:** {res['feedback']}")
-        st.markdown(f"**Key Moment:** *\"{res['key_moment']}\"*")
         
+        # --- A. Overall Verdict ---
+        if res.get("overall_passed"):
+            st.success("✅ PASSED: Excellent work!")
+        else:
+            st.error("❌ FAILED: See breakdown below.")
+        
+        st.info(f"**Feedback:** {res.get('feedback', 'No feedback available.')}")
+
+        # --- B. The Breakdown Table ---
+        if "condition_breakdown" in res:
+            st.subheader("📋 Grading Checklist")
+            
+            # Create a DataFrame from the JSON list
+            df = pd.DataFrame(res["condition_breakdown"])
+            
+            # Color code: Green for Followed, Red for Not Followed
+            def color_status(val):
+                color = '#d4edda' if val == 'Followed' else '#f8d7da' 
+                return f'background-color: {color}; color: black;'
+
+            # Display the table with nice formatting
+            st.dataframe(
+                df.style.applymap(color_status, subset=['status']),
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "condition": "Requirement",
+                    "status": "Result",
+                    "evidence": "Evidence from Chat"
+                }
+            )
+            
+        # Button to restart ONLY the chat (keep the PDF/Persona)
+        if st.button("🔄 Try Scenario Again"):
+            st.session_state["messages"] = []
+            del st.session_state["evaluation"]
+            st.rerun()
+            
+    # --- IF NO EVALUATION YET, SHOW CHAT INPUT ---
     elif user_input := st.chat_input("Type your response..."):
         # User Message
         st.session_state["messages"].append({"role": "user", "content": user_input})
@@ -111,8 +146,16 @@ if uploaded_file:
         
         # AI Message
         with st.chat_message("assistant"):
-            stream = backend.get_ai_response(st.session_state["messages"])
-            response = st.write_stream(stream)
+            # Ensure backend.get_ai_response returns a stream or string appropriately
+            ai_response_content = backend.get_ai_response(st.session_state["messages"])
+            
+            # Check if response is a generator (for streaming) or string
+            if hasattr(ai_response_content, '__iter__') and not isinstance(ai_response_content, str):
+                response = st.write_stream(ai_response_content)
+            else:
+                st.write(ai_response_content)
+                response = ai_response_content
+            
         st.session_state["messages"].append({"role": "assistant", "content": response})
 
 else:
