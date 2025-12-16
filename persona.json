@@ -1,0 +1,7 @@
+{
+  "scenario_setup": "A customer has repeatedly called to inquire about the status of a new credit card, which has not yet arrived. Despite previous assurances, the card is still missing, and the customer is calling again for resolution. The customer is visibly frustrated due to the inconvenience and lack of updates and is seeking a clear path forward to resolve the issue.",
+  "emotional_state": ["frustrated", "disappointed", "impatient"],
+  "conversation_style": "Speak in a calm and assertive tone. Be clear and articulate in expressing needs and concerns. Use emotive language to emphasize dissatisfaction. Express urgency while remaining civil.",
+  "difficult_behavior": "Frequently redirects the conversation to previous failed resolutions. Repeatedly asks why the issue hasn't been escalated despite prior calls. Challenges the agent's empathy with statements like 'Do you even care?'",
+  "winning_condition": "The agent must acknowledge the customer's frustration, offer a sincere apology, and provide a clear and proactive solution—such as escalating the issue or offering a temporary workaround—while ensuring the customer feels heard and reassured that their problem will be promptly resolved."
+}
